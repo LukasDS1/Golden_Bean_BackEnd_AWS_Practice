@@ -1,8 +1,10 @@
 package com.github.register_service.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.github.register_service.exception.ApiException;
 import com.github.register_service.model.Rol;
 import com.github.register_service.model.User;
 import com.github.register_service.repository.RolRepository;
@@ -27,13 +29,30 @@ public class UserService {
 
    public RegisterResponse registerUser(RegisterRequest request) {
 
+    String username = request.getUsername() == null ? "" : request.getUsername().trim();
+    String email = request.getEmail() == null ? "" : request.getEmail().trim();
+    String password = request.getPassword();
+
+    if (username.isEmpty() || email.isEmpty() || password == null || password.isBlank()) {
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Usuario, correo y contraseña son obligatorios");
+    }
+    if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        throw new ApiException(HttpStatus.BAD_REQUEST, "El correo electrónico no es válido");
+    }
+    if (userRepository.existsByUsername(username)) {
+        throw new ApiException(HttpStatus.CONFLICT, "El nombre de usuario ya está en uso");
+    }
+    if (userRepository.existsByEmail(email)) {
+        throw new ApiException(HttpStatus.CONFLICT, "El correo electrónico ya está registrado");
+    }
+
     Rol rol = rolRepository.findById(2L)
             .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
 
     User user = User.builder()
-            .email(request.getEmail())
-            .username(request.getUsername())
-            .password(passwordEncoder.encode(request.getPassword()))
+            .email(email)
+            .username(username)
+            .password(passwordEncoder.encode(password))
             .rol(rol)
             .build();
 
@@ -53,10 +72,11 @@ public class UserService {
 
     public UserResponseDTO getUserByUsername(String username) {
     User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
     UserResponseDTO dto = new UserResponseDTO();
     dto.setUsername(user.getUsername());
+    dto.setEmail(user.getEmail());
     dto.setPassword(user.getPassword());
     dto.setRole(user.getRol().getNombre()); 
 

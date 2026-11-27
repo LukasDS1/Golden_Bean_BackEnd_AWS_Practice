@@ -40,7 +40,10 @@ public class LoadDataBase {
                 userRepository.save(ADM);
 
 
-                User USR = new User(null,"user","pass","UserPass12#",Usuario);
+                // Orden del constructor: (id, email, password, username, rol).
+                // Antes estaba como ("user", "pass", "UserPass12#") => email="user",
+                // password="pass", username="UserPass12#" (desordenado).
+                User USR = new User(null,"user@gmail.com","UserPass12#","user",Usuario);
                 String encoded2 = passwordEncoder.encode(USR.getPassword());
                 USR.setPassword(encoded2);
                 userRepository.save(USR);

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.function.Function;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -19,16 +20,24 @@ public class JwtService {
 
     private static final String SECRET_KEY = "VGhpc0lzQVNlY3VyZUtleUZvckpXVFdpdGhIbWFjU0hBMjU2IQ==";
 
-    public String generateToken(String username, String role) {
+    // Antes la expiración estaba fija en 1000 * 60 * 24 ms (24 minutos).
+    // Ahora es configurable (jwt.expiration-ms) y por defecto dura 24 horas.
+    @Value("${jwt.expiration-ms:86400000}")
+    private long expirationMs;
+
+    public String generateToken(String username, String role, String email) {
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", role);
+        if (email != null) {
+            claims.put("email", email);
+        }
 
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(username)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 24))
+                .setExpiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
     }

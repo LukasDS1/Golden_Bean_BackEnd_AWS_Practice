@@ -1,0 +1,18 @@
+package com.github.register_service.exception;
+
+import org.springframework.http.HttpStatus;
+
+/** Error de negocio con el código HTTP que debe devolverse al cliente. */
+public class ApiException extends RuntimeException {
+
+    private final HttpStatus status;
+
+    public ApiException(HttpStatus status, String message) {
+        super(message);
+        this.status = status;
+    }
+
+    public HttpStatus getStatus() {
+        return status;
+    }
+}

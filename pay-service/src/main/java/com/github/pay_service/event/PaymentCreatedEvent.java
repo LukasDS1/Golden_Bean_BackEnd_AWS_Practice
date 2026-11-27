@@ -3,6 +3,7 @@ import java.util.List;
 import com.github.pay_service.model.Payment;
 
 public record PaymentCreatedEvent(Long paymentId,String userEmail,Integer totalPrice,List<Item> items) {
+    
     public record Item(String coffeeName, Integer quantity, Integer priceCLP){}
 
      public static PaymentCreatedEvent from(Payment p) {

@@ -57,6 +57,16 @@
             "projectName": "pay-service",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-AuditoriaServiceApplication<auditoria-service>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.github.auditoria_.service.AuditoriaServiceApplication",
+            "projectName": "auditoria-service",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }

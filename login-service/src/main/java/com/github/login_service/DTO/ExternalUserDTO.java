@@ -20,6 +20,12 @@ public class ExternalUserDTO {
     private String password;
 
     @Schema(
+        description = "Correo electrónico del usuario. Se incluye como claim en el JWT.",
+        example = "juan.perez@example.com"
+    )
+    private String email;
+
+    @Schema(
         description = "Rol asignado al usuario dentro del sistema.",
         example = "ADMIN"
     )

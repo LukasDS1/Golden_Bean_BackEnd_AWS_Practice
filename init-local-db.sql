@@ -1,0 +1,7 @@
+
+CREATE DATABASE IF NOT EXISTS goldenbean_coffee CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS goldenbean_pay    CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS goldenbean_auth   CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS goldenbean_audit;
+
+GRANT ALL PRIVILEGES ON goldenbean_audit.* TO 'root'@'%';
